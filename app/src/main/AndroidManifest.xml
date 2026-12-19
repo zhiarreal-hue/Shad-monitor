@@ -9,7 +9,6 @@
     <application
         android:allowBackup="false"
         android:label="شاد مانیتور"
-        android:icon="@drawable/ic_shad_monitor"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
 
