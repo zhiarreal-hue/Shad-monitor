@@ -1,14 +1,16 @@
-
 package com.shadmonitor;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.graphics.Color;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.graphics.Color;
 
 public class MainActivity extends Activity {
 
@@ -23,37 +25,58 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         title.setText("Shad Monitor");
-        title.setTextSize(28);
-        title.setTextColor(Color.BLACK);
+        title.setTextSize(30);
+        title.setTextColor(Color.rgb(45, 70, 150));
         layout.addView(title);
 
         TextView description = new TextView(this);
         description.setText(
-            "This app monitors notifications and alerts you " +
-            "when a poll contains the option: حاضر"
+            "Shad attendance poll alerts\n\n" +
+            "The app checks Shad notifications for the phrase " +
+            "\"حضورغیاب\" and alerts you when it appears."
         );
-        description.setTextSize(17);
+        description.setTextSize(18);
         description.setTextColor(Color.DKGRAY);
-        description.setPadding(0, 24, 0, 32);
+        description.setPadding(0, 24, 0, 30);
         layout.addView(description);
 
-        Button permissionButton = new Button(this);
-        permissionButton.setText("Enable notification access");
-        permissionButton.setOnClickListener(v -> {
-            startActivity(
-                new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-            );
-        });
-        layout.addView(permissionButton);
-
-        TextView status = new TextView(this);
-        status.setText(
-            "Notification access must be enabled in Android settings."
+        Button accessButton = new Button(this);
+        accessButton.setText("Open notification access settings");
+        accessButton.setOnClickListener(v ->
+            startActivity(new Intent(
+                Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS
+            ))
         );
-        status.setTextSize(15);
-        status.setPadding(0, 24, 0, 0);
-        layout.addView(status);
+        layout.addView(accessButton);
+
+        Button notificationButton = new Button(this);
+        notificationButton.setText("Allow Shad Monitor alerts");
+        notificationButton.setOnClickListener(v -> requestAlertPermission());
+        layout.addView(notificationButton);
+
+        TextView note = new TextView(this);
+        note.setText(
+            "Keep notification access enabled. Shad must show " +
+            "\"حضورغیاب\" in the notification text for detection."
+        );
+        note.setTextSize(15);
+        note.setTextColor(Color.DKGRAY);
+        note.setPadding(0, 24, 0, 0);
+        layout.addView(note);
 
         setContentView(layout);
+        requestAlertPermission();
+    }
+
+    private void requestAlertPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+
+            requestPermissions(
+                new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                100
+            );
+        }
     }
 }
